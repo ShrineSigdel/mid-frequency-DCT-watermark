@@ -1,8 +1,9 @@
 import cv2
-import numpy as np
-from src.image_utils import image_loader, image_saver
-from src.dct_utils import block_dct, block_idct
-from src.watermark import create_watermark, embed_watermark, extract_watermark
+from src.image_utils import load_image, save_image, save_watermark_comparision
+from src.dct_watermark import create_watermark, embed_watermark, extract_watermark
+from src.metrics import calculate_PSNR, calculate_SSIM, calculate_Bit_Recover_Rate
+
+
 
 def main():
 
@@ -11,34 +12,35 @@ def main():
     path = 'data/images/img2.jpg'
 
     # Load the image
-    grey_img = image_loader(path)
-
-
-    # Apply 2D DCT to in 8*8 blocks
-    dct_blocks = block_dct(grey_img)
-
-    print(dct_blocks[0][:20])
-    print(f"Total DCT blocks: {len(dct_blocks)}")
-    print(dct_blocks.shape)
-
+    bgr_image = load_image(path)
     
     # Create a binary watermark
     watermark = create_watermark()
 
-    # Mid frequency coefficient watermark embedding
-    watermarked_dct = embed_watermark(dct_blocks, watermark, alpha=10)
-    
-    # Apply inverse 2D DCT to each block
-    watermarked_img = block_idct(watermarked_dct)
+    # Embed watermark into the host image
+    watermarked_image = embed_watermark(bgr_image, watermark, scale=4)
 
     # Save watermarked image
-    image_saver('output/test/wm_image.jpg', watermarked_img)
+    save_image(watermarked_image)
+    
+    # # Attacks (JPEG Compression, Gaussian Noise, Cropping)
 
-
-    # Watermarked image reconstruction
-    # Attacks (JPEG Compression, Gaussian Noise, Cropping)
     # Blind watermark extraction from attacked images
-    # Evaluate extraction performance (PISNR, SSIM, BER)
+    extracted_watermark = extract_watermark(watermarked_image, scale=4)
+
+    # Save results
+    save_watermark_comparision(watermark, extracted_watermark)
+
+
+    # Evaluate extraction performance (PISNR, SSIM, Bit-Recovery Rate)
+    psnr = calculate_PSNR(bgr_image, watermarked_image)
+    ssim = calculate_SSIM(bgr_image, watermarked_image)
+    brr = calculate_Bit_Recover_Rate(watermark, extracted_watermark)
+
+    # Print evaluation metrics
+    print(f"PSNR between original and watermarked image: {psnr:.2f} dB")
+    print(f"SSIM between original and watermarked image: {ssim:.4f}")
+    print(f"Bit-Recovery Rate between original and extracted watermark: {brr:.2f}%")
 
 if __name__ == "__main__":
     main()

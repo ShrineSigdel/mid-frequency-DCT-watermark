@@ -1,5 +1,5 @@
 import cv2
-from src.image_utils import load_image, save_image, save_watermark_comparision
+from src.image_utils import load_image, save_image_comparison, save_watermark_comparision
 from src.dct_watermark import create_watermark, embed_watermark, extract_watermark
 from src.metrics import calculate_PSNR, calculate_SSIM, calculate_Bit_Recover_Rate
 
@@ -19,17 +19,16 @@ def main():
 
     # Embed watermark into the host image
     watermarked_image = embed_watermark(bgr_image, watermark, scale=4)
-
-    # Save watermarked image
-    save_image(watermarked_image)
     
-    # # Attacks (JPEG Compression, Gaussian Noise, Cropping)
+    # Attacks (JPEG Compression, Gaussian Noise, Cropping)
+    # To be implemented as needed
 
     # Blind watermark extraction from attacked images
     extracted_watermark = extract_watermark(watermarked_image, scale=4)
 
     # Save results
     save_watermark_comparision(watermark, extracted_watermark)
+    save_image_comparison(bgr_image, watermarked_image)
 
 
     # Evaluate extraction performance (PISNR, SSIM, Bit-Recovery Rate)

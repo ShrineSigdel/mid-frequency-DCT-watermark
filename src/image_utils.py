@@ -15,6 +15,16 @@ def save_image( image: cv2.UMat) -> None:
     path = 'output/test/wm_image.jpg'
     cv2.imwrite(path, image)
 
+def save_image_comparison(original_image: cv2.UMat, watermarked_image: cv2.UMat) -> None:
+    """Save a comparison image showing the original and watermarked images side by side.
+    """
+    _, axes = plt.subplots(1, 2 , figsize=(10, 5))
+    axes[0].set_title("Original Image")
+    axes[0].imshow(cv2.cvtColor(original_image, cv2.COLOR_BGR2RGB))
+    axes[1].set_title("Watermarked Image")
+    axes[1].imshow(cv2.cvtColor(watermarked_image, cv2.COLOR_BGR2RGB))
+    plt.savefig('output/test/image_comparison.png')
+
 def save_watermark_comparision(original_watermark: cv2.UMat, extracted_watermark: cv2.UMat) -> None:
     """Save a comparison image showing the original and extracted watermarks side by side.
     """

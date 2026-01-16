@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 from src.image_utils import image_loader, image_saver
 from src.dct_utils import block_dct, block_idct
+from src.watermark import create_watermark, embed_watermark, extract_watermark
 
 def main():
 
@@ -21,18 +22,23 @@ def main():
     print(dct_blocks.shape)
 
     
-     
+    # Create a binary watermark
+    watermark = create_watermark()
+
     # Mid frequency coefficient watermark embedding
+    watermarked_dct = embed_watermark(dct_blocks, watermark, alpha=10)
+    
     # Apply inverse 2D DCT to each block
+    watermarked_img = block_idct(watermarked_dct)
+
+    # Save watermarked image
+    image_saver('output/test/wm_image.jpg', watermarked_img)
+
+
     # Watermarked image reconstruction
     # Attacks (JPEG Compression, Gaussian Noise, Cropping)
     # Blind watermark extraction from attacked images
     # Evaluate extraction performance (PISNR, SSIM, BER)
-
-    # Final image ( Testing purpose )
-    final_img = block_idct(dct_blocks)
-    image_saver('output/test/wm_saved.jpg', final_img)
-    print("Watermarking process completed.")
 
 if __name__ == "__main__":
     main()
